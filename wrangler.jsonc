@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nestjs-workers-simple-crud",
+  "main": "dist/worker.js",
+  "build": {
+    "command": "npx tsc -p tsconfig.build.json",
+    "watch_dir": "src"
+  },
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "minify": true,
+  "alias": {
+    "@nestjs/microservices": "./src/shims/optional-module.ts",
+    "@nestjs/microservices/microservices-module": "./src/shims/optional-module.ts",
+    "@nestjs/websockets": "./src/shims/optional-module.ts",
+    "@nestjs/websockets/socket-module": "./src/shims/optional-module.ts",
+    "@fastify/static": "./src/shims/optional-module.ts",
+    "@fastify/view": "./src/shims/optional-module.ts"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "app-db",
+      "database_id": "d6b962b8-0a76-4b0c-b07c-3b64e5e986f8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

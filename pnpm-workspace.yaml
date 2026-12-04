@@ -1,0 +1,11 @@
+allowBuilds:
+  '@nestjs/core': true
+  '@prisma/client': true
+  '@prisma/engines': true
+  '@scarf/scarf': false
+  esbuild: true
+  prisma: true
+  sharp: false
+  workerd: true
+patchedDependencies:
+  iconv-lite@0.4.24: patches/iconv-lite@0.4.24.patch
