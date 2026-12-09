@@ -8,11 +8,217 @@ datasource db {
   url      = "env(DATABASE_URL)"
 }
 
-model Item {
-  id          String   @id @default(uuid())
-  title       String
-  description String?
-  completed   Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+// ==========================================
+// OBRA & RDO
+// ==========================================
+
+model Obra {
+  id                       String       @id @default(uuid())
+  numeroContrato           String       @unique
+  nome                     String
+  contratante              String
+  responsavelNome          String
+  responsavelId            String?
+
+  endereco                 String
+  bairro                   String?
+  cidade                   String
+  estado                   String
+
+  dataInicio               DateTime
+  previsaoTermino          DateTime?
+  prazoContratualDias      Int
+  prazoDecorridoDias       Int          @default(0)
+  prazoAVencerDias         Int          @default(0)
+  percentualPrazoDecorrido Float        @default(0)
+
+  status                   String       @default("EM_ANDAMENTO")
+  observacao               String?
+
+  diarios                  DiarioObra[]
+
+  createdAt                DateTime     @default(now())
+  updatedAt                DateTime     @updatedAt
+
+  @@map("obras")
+}
+
+model DiarioObra {
+  id                String               @id @default(uuid())
+  numeroSequencial  Int
+  data              DateTime
+  diaSemana         String?
+  status            String               @default("RASCUNHO")
+
+  horaEntrada       String?
+  horaSaida         String?
+  intervaloInicio   String?
+  intervaloFim      String?
+  horasTrabalhadas  String?
+
+  observacoesGerais String?
+
+  criadoPorNome     String?
+  criadoPorId       String?
+  atualizadoPorNome String?
+  atualizadoPorId   String?
+
+  obraId            String
+  obra              Obra                 @relation(fields: [obraId], references: [id], onDelete: Cascade)
+
+  climas            RegistroClima[]
+  efetivos          EfetivoDiario[]
+  equipamentos      EquipamentoDiario[]
+  atividades        AtividadeExecutada[]
+  ocorrencias       OcorrenciaDiario[]
+  comentarios       ComentarioDiario[]
+  fotos             FotoDiario[]
+  assinaturas       AssinaturaDiario[]
+
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  @@unique([obraId, numeroSequencial])
+  @@unique([obraId, data])
+  @@map("diarios_obra")
+}
+
+model RegistroClima {
+  id         String            @id @default(uuid())
+  turno      String
+  tempo      String?
+  condicao   String            @default("CLARO")
+  praticavel Boolean           @default(true)
+  observacao String?
+
+  diarioId   String
+  diario     DiarioObra        @relation(fields: [diarioId], references: [id], onDelete: Cascade)
+
+  @@unique([diarioId, turno])
+  @@map("registros_clima")
+}
+
+model EfetivoDiario {
+  id         String           @id @default(uuid())
+  funcao     String
+  categoria  String           @default("PROPRIA")
+  empresa    String?
+  quantidade Int              @default(0)
+
+  diarioId   String
+  diario     DiarioObra       @relation(fields: [diarioId], references: [id], onDelete: Cascade)
+
+  @@map("efetivos_diario")
+}
+
+model EquipamentoDiario {
+  id         String     @id @default(uuid())
+  descricao  String
+  quantidade Int        @default(1)
+  horaInicio String?
+  horaFim    String?
+  totalHoras Float?
+  observacao String?
+
+  diarioId   String
+  diario     DiarioObra @relation(fields: [diarioId], references: [id], onDelete: Cascade)
+
+  @@map("equipamentos_diario")
+}
+
+model AtividadeExecutada {
+  id                   String          @id @default(uuid())
+  item                 String?
+  descricao            String
+  realizado            String?
+  porcentagem          Float?
+  status               String          @default("EM_ANDAMENTO")
+
+  bloco                String?
+  pavimento            String?
+  unidadeLocal         String?
+  localDetalhe         String?
+
+  horaInicio           String?
+  horaFim              String?
+  totalHoras           Float?
+  comentario           String?
+  maoDeObraResumo      String?
+  camposPersonalizados String?
+
+  diarioId             String
+  diario               DiarioObra      @relation(fields: [diarioId], references: [id], onDelete: Cascade)
+
+  @@map("atividades_executadas")
+}
+
+model OcorrenciaDiario {
+  id                   String         @id @default(uuid())
+  tipo                 String         @default("OUTROS")
+  descricao            String
+  tags                 String?
+  horaInicio           String?
+  horaFim              String?
+  totalHoras           Float?
+  camposPersonalizados String?
+  impactaPrazo         Boolean        @default(false)
+
+  diarioId             String
+  diario               DiarioObra     @relation(fields: [diarioId], references: [id], onDelete: Cascade)
+
+  @@map("ocorrencias_diario")
+}
+
+model ComentarioDiario {
+  id                   String     @id @default(uuid())
+  autorNome            String
+  descricao            String
+  dataHora             DateTime?
+  camposPersonalizados String?
+
+  diarioId             String
+  diario               DiarioObra @relation(fields: [diarioId], references: [id], onDelete: Cascade)
+
+  createdAt            DateTime   @default(now())
+
+  @@map("comentarios_diario")
+}
+
+model FotoDiario {
+  id           String     @id @default(uuid())
+  fotoId       String     // ID do microsserviço de fotos
+  url          String?
+
+  bloco        String?
+  pavimento    String?
+  unidadeLocal String?
+
+  legenda      String?
+  latitude     Float?
+  longitude    Float?
+  dataCaptura  DateTime?
+
+  diarioId     String
+  diario       DiarioObra @relation(fields: [diarioId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime   @default(now())
+
+  @@map("fotos_diario")
+}
+
+model AssinaturaDiario {
+  id             String          @id @default(uuid())
+  papel          String
+  signatarioNome String
+  signatarioId   String?
+  assinaturaUrl  String?
+  assinaturaSvg  String?
+  hashValidacao  String?
+  assinadoEm     DateTime        @default(now())
+
+  diarioId       String
+  diario         DiarioObra      @relation(fields: [diarioId], references: [id], onDelete: Cascade)
+
+  @@unique([diarioId, papel, signatarioNome])
+  @@map("assinaturas_diario")
 }

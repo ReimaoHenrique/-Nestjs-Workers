@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nestjs-workers-simple-crud",
+  "name": "nestjs-diario-obras-api",
   "main": "dist/worker.js",
   "build": {
     "command": "npx tsc -p tsconfig.build.json",
